@@ -1,5 +1,10 @@
 
 import asyncio
+
+# Pyrogram's sync compatibility layer calls asyncio.get_event_loop() while it
+# is imported. Python 3.14 no longer creates a main-thread loop implicitly.
+asyncio.set_event_loop(asyncio.new_event_loop())
+
 from bot import Bot, web_app
 from pyrogram import compose
 from config import *
@@ -36,4 +41,9 @@ async def runner():
         web_app()
     )
 
-asyncio.run(runner())
+if __name__ == "__main__":
+    loop = asyncio.get_event_loop()
+    try:
+        loop.run_until_complete(runner())
+    finally:
+        loop.close()
